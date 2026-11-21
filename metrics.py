@@ -22,38 +22,27 @@ def power_to_db(power: ArrayLike, reference_power: float | None = None) -> np.nd
     raise NotImplementedError("Complete power_to_db() in metrics.py.")
 
 
-def focal_width_1d(coordinate: ArrayLike, power: ArrayLike, threshold_db: float = -3.0) -> float:
+def focal_width_1d(coordinate: ArrayLike, power: ArrayLike, threshold_db: float = -3.0) -> tuple[float, bool]:
     """Width of the connected above-threshold interval containing the peak.
 
     Work left and right from the peak index until the power first falls below
     ``threshold_db``. Return the coordinate difference between the two
-    threshold-crossing samples.
+    threshold-crossing samples, and whether the interval ran off the grid.
     """
-    # TODO 10: normalize to dB, locate the peak and search left/right.
-    power = power_to_db(power)
-    max_coordinate = np.argmax(power)
-    counter =0
-    i = power[max_coordinate]
-    while i>=threshold_db:
-        if max_coordinate+counter< len(power):
-            counter+=1
-            i = power[max_coordinate+counter]
-        else:
-            break
-    right = max_coordinate + counter-1
-    counter =0
-    i = power[max_coordinate]
-    while i>=threshold_db:
-        if max_coordinate-counter>=0:
-            counter+=1
-            i = power[max_coordinate-counter]
-        else:
-            break
-    left = max_coordinate - counter+1
-    return abs(coordinate[right] - coordinate[left])
-    
-    
-    raise NotImplementedError("Complete focal_width_1d() in metrics.py.")
+    coordinate = np.asarray(coordinate, dtype=float)
+    power_db = power_to_db(np.asarray(power, dtype=float))
+    peak = int(np.argmax(power_db))
+
+    left = peak
+    while left > 0 and power_db[left - 1] >= threshold_db:
+        left -= 1
+
+    right = peak
+    while right < len(power_db) - 1 and power_db[right + 1] >= threshold_db:
+        right += 1
+
+    clipped = (left == 0) or (right == len(power_db) - 1)
+    return abs(coordinate[right] - coordinate[left]), clipped
 
 
 def strongest_outside_lobe_db(
