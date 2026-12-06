@@ -1,87 +1,38 @@
-# Distributed MIMO Near-Field Focusing: Student Starter Code
+# Aperiodic Distributed MIMO for 3D Near-Field Beam Focusing (in progress)
 
-> **Release check:** This is `TODO-restored-v3`. Before any student work,
-> `python check_progress.py` must stop at Task 1 with `[INCOMPLETE]`.
-> See `VERSION.txt` if Tasks 1-4 are already passing.
+A Python simulation framework for modeling spherical-wave propagation and three-dimensional near-field beam focusing using aperiodic distributed Multiple-Input Multiple-Output (MIMO) antenna arrays.
 
-This repository is a starting structure for your undergraduate research
-project. It is intentionally incomplete. Search for `TODO` in the Python files
-and complete the marked parts one at a time.
+## Overview
 
-Do not try to complete every file at once. Follow this order:
+In high-frequency and large-aperture wireless systems, users often operate within the radiative near-field (Fresnel region), where planar wavefront approximations break down. This project investigates how non-uniform, distributed panel topologies—such as multi-panel triangular towers—suppress grating lobes and achieve sharp spatial energy confinement in both range and angle compared to conventional uniform arrays.
 
-1. `geometry.py`: create one panel.
-2. `channel.py`: calculate distances and spherical-wave phases.
-3. `beamforming.py`: calculate point-focusing weights.
-4. Run `milestone_01_single_panel.py`.
-5. Run `milestone_02_separated_panels.py`.
-6. Complete the triangular-tower part of `geometry.py`.
-7. Run `milestone_03_uniform_tower.py`.
-8. Complete the important functions in `metrics.py`.
-9. Run `milestone_04_nonuniform_tower.py`.
-10. Only after the above steps work, attempt
-   `milestone_05_volumetric_focus.py`.
+## Key Capabilities
 
-## Installation
+* **3D Array Topologies (`geometry.py`):** Generates single uniform planar arrays (UPAs), spatially separated multi-panel configurations, and uniform/aperiodic nine-panel triangular tower geometries.
+* **Spherical-Wave Channel Modeling (`channel.py`):** Computes exact Euclidean distances and spherical-wave phase shifts across arbitrary 3D observation grids using vectorized NumPy broadcasting.
+* **Near-Field Beamforming (`beamforming.py`):** Implements conjugate phase-matching for single-point 3D focusing and multi-point volumetric focusing with normalized total transmit power.
+* **Spatial Focusing Metrics (`metrics.py`):** Evaluates normalized array gain (dB), 3 dB focal spot beamwidth (in azimuth, elevation, and depth/range), and peak grating-lobe levels.
 
-Create a virtual environment and install the packages in `requirements.txt`.
+## Repository Structure
 
-Windows PowerShell:
-
-```text
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-Linux/macOS:
-
-```text
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
-
-## Check your progress
-
-After completing a few functions, run:
-
-```text
-python check_progress.py
-```
-
-The program will stop at the first unfinished stage and tell you which file to
-work on next.
-
-## Project files
-
-| File | Purpose |
+| File | Description |
 |---|---|
-| `config.py` | Common frequency, array and plotting parameters. |
-| `geometry.py` | Antenna-panel and triangular-tower coordinates. |
-| `channel.py` | Exact distances and spherical-wave propagation. |
-| `beamforming.py` | Point-focus and later multi-focus weights. |
-| `metrics.py` | dB normalization, widths and grating-lobe measurements. |
-| `plots.py` | Reusable plotting functions. This file is mostly complete. |
-| `check_progress.py` | Small numerical checks for your functions. |
-| `milestone_01_...py` | First single-panel focusing experiment. |
-| `milestone_02_...py` | Experiment with separated panels. |
-| `milestone_03_...py` | Uniform nine-panel triangular tower. |
-| `milestone_04_...py` | Uniform versus non-uniform tower. |
-| `milestone_05_...py` | Later extension from a point to a small volume. |
+| `config.py` | Carrier frequency, wavelength, array dimensions, and simulation grid parameters. |
+| `geometry.py` | Coordinate generators for planar panels and 3D triangular tower topologies. |
+| `channel.py` | Exact 3D distance computation and spherical-wave channel response matrices. |
+| `beamforming.py` | Point-focusing and volumetric multi-focus beamforming weight solvers. |
+| `metrics.py` | Beamwidth, dB normalization, and sidelobe/grating-lobe evaluation metrics. |
+| `plots.py` | 2D cross-section heatmaps and 3D array geometry visualization utilities. |
+| `milestone_01_single_panel.py` | Baseline near-field focusing verification on a single planar panel. |
+| `milestone_02_separated_panels.py` | Analysis of grating lobes introduced by inter-panel spacing. |
+| `milestone_03_uniform_tower.py` | 3D beam focusing using a uniform 9-panel triangular tower. |
+| `milestone_04_nonuniform_tower.py` | Grating-lobe suppression comparing uniform vs. aperiodic tower spacing. |
+| `milestone_05_volumetric_focus.py` | Extension from point focusing to continuous 3D volumetric regions. |
 
-## Rules for the code
+## Setup & Usage
 
-- Use metres for every distance.
-- Use radians for every phase.
-- Keep array coordinates in NumPy arrays of shape `(number_of_elements, 3)`.
-- Keep observation points in arrays of shape `(number_of_points, 3)`.
-- Do not write a Python loop over antenna elements. Use NumPy broadcasting.
-- Process a large observation grid in chunks.
-- Use the same total weight norm in every beam comparison.
-- Save each final figure using the script that generated it.
-- Set a random seed before random placement experiments.
-
-The first scientific goal is not optimization. It is to obtain a correct,
-reproducible spatial power map whose maximum is close to the requested focal
-point.
+1. **Clone the repository and create a virtual environment:**
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate  # On Windows: .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
